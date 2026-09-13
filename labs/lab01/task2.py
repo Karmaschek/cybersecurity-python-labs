@@ -72,7 +72,9 @@ def main():
 
     for username, user_info in users.items():
         for resource_name, required_clearance in resources:
-            if username in blocked_users:
+            if username not in users:
+                status = "[!] DENY (User not found)"
+            elif username in blocked_users:
                 status = "[!] DENY (User is blocked)"
             elif not user_info["active"]:
                 status = "[!] DENY (User is inactive)"

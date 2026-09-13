@@ -2,7 +2,7 @@ from labs.lab01 import task1, task2, task3
 
 
 def main():
-    print("=== ДЕМОНСТРАЦІЯ ЛАБОРАТОРНОЇ РОБОТИ №1 ===\n")
+    print("=== ДЕМОНСТРАЦІЯ ЛАБОРАТОРНОЇ РОБОТИ №1 ===")
 
     print("\n--- Завдання 1 ---")
     task1.main()

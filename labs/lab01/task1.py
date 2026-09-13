@@ -45,7 +45,7 @@ def main():
             ),
             (
                 any(char.isupper() for char in password)
-                if criteria["require_upper"]  # Виправлено тут
+                if criteria["require_upper"]
                 else True
             ),
             (
