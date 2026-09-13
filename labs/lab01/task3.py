@@ -3,22 +3,22 @@ import hashlib
 import json
 import os
 from datetime import datetime
+from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
 
-# Замість ручного вводу, у фінальній версії ти можеш імпортувати це з shared.student
-VARIANT_NUMBER = 9
+
 SALT = "00009"
+print(f"Студент: {STUDENT_NAME} | Група: {GROUP_NAME} | Варіант: {VARIANT_NUMBER}\n")
 
 
 class ValidationError(Exception):
     """Власний клас винятку для помилок валідації."""
 
 
-
 def generate_hash(password: str, salt: str = "00000") -> str:
     if not password or not salt:
         raise ValueError("Пароль або сіль не можуть бути порожніми")
 
-    # За умовою 9 варіанту мінімальна довжина пароля - 13
+    # мінімальна довжина пароля - 13
     if len(password) < 13:
         raise ValidationError("Пароль занадто короткий (мінімум 13 символів)")
 

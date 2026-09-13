@@ -12,3 +12,5 @@
 {"event": "login", "user": "admin", "result": "failure", "timestamp": "2026-09-13 18:29:15", "args": [], "kwargs": {}}
 {"event": "login", "user": "makar", "result": "success", "timestamp": "2026-09-13 23:39:10", "args": [], "kwargs": {}}
 {"event": "login", "user": "admin", "result": "failure", "timestamp": "2026-09-13 23:39:10", "args": [], "kwargs": {}}
+{"event": "login", "user": "makar", "result": "success", "timestamp": "2026-09-14 00:03:56", "args": [], "kwargs": {}}
+{"event": "login", "user": "admin", "result": "failure", "timestamp": "2026-09-14 00:03:56", "args": [], "kwargs": {}}
