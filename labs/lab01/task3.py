@@ -2,9 +2,9 @@ import csv
 import hashlib
 import json
 import os
-from datetime import datetime
-from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
+from datetime import datetime, timezone
 
+from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
 
 SALT = "00009"
 print(f"Студент: {STUDENT_NAME} | Група: {GROUP_NAME} | Варіант: {VARIANT_NUMBER}\n")
@@ -48,7 +48,7 @@ def log_event(func):
             "event": "login",
             "user": username,
             "result": status,
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
             "args": [],
             "kwargs": {},
         }
