@@ -7,7 +7,9 @@ from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
 
 def main():
 
-    print(f"Студент: {STUDENT_NAME} | Група: {GROUP_NAME} | Варіант: {VARIANT_NUMBER}\n")
+    print(
+        f"Студент: {STUDENT_NAME} | Група: {GROUP_NAME} | Варіант: {VARIANT_NUMBER}\n"
+    )
 
     print("*Завдання 2*\n")
 
@@ -87,5 +89,7 @@ def main():
             print(
                 f'| Користувач "{username}" | Ресурс: "{resource_name}" | Cтатус: {status} \n'
             )
+
+
 if __name__ == "__main__":
     main()
