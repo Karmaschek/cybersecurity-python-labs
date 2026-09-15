@@ -74,11 +74,6 @@ def login(username: str, password: str) -> bool:
             if row:
                 users_db.append(row)
 
-    print(f"\n{'Username':<15} | {'Hash'}")
-    print("-" * 80)
-    for u, h in users_db:
-        print(f"{u:<15} | {h}")
-
     target_hash = generate_hash(password, SALT)
     for u, h in users_db:
         if u == username and h == target_hash:
@@ -106,6 +101,17 @@ def main():
         print("Створення бази користувачів...")
         create_users(users_to_register)
 
+        # ДОДАНО: Виводимо базу один раз для ознайомлення
+        print("\n--- Вміст бази даних users.csv ---")
+        print(f"{'Username':<15} | {'Hash'}")
+        print("-" * 80)
+        with open("data/users.csv", "r", encoding="utf-8") as f:
+            for row in csv.reader(f):
+                if row:
+                    print(f"{row[0]:<15} | {row[1]}")
+        print("-" * 80)
+
+        # тестуємо вхід (він виведе лише успіх/відмову)
         print("\nСпроба входу (правильні дані):")
         if login("makar", "MyCyberSecPass2026"):
             print("-> Вхід успішний!")
