@@ -68,7 +68,6 @@ def read_users_db(filepath: str = "data/users.csv") -> list:
 
 
 def print_users_table(users_data: list):
-    """ОКРЕМА ФУНКЦІЯ 2: Тільки малює таблицю на екрані."""
     if not users_data:
         print("[!] База даних порожня або недоступна для виводу.")
         return
@@ -100,8 +99,16 @@ def log_event(func):
             with open("data/log.json", "a", encoding="utf-8") as f:
                 json.dump(log_entry, f)
                 f.write("\n")
+        except FileNotFoundError:
+            print("[!] Помилка логування: шлях до папки data не знайдено.")
+        except PermissionError:
+            print(
+                "[!] Помилка логування: немає прав доступу для запису файлу log.json."
+            )
+        except TypeError as e:
+            print(f"[!] Помилка форматування JSON у логері: {e}")
         except OSError as e:
-            print(f"[!] Увага: Не вдалося записати лог події. {e}")
+            print(f"[!] Системна помилка логування: {e}")
 
         return result
 
@@ -147,7 +154,6 @@ def main():
     print("Створення бази користувачів...")
     create_users(users_to_register)
 
-    # дві нові функції
     db_data = read_users_db()
     print_users_table(db_data)
 
