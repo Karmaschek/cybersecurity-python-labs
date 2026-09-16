@@ -31,12 +31,20 @@ def create_user(username, password):
 
 
 def create_users(users_list):
-    os.makedirs("data", exist_ok=True)
-
-    with open("data/users.csv", "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        for user, pwd in users_list:
-            writer.writerow(create_user(user, pwd))
+    # Ця функція працює з файлами і записом, тому ловимо помилки тут
+    try:
+        os.makedirs("data", exist_ok=True)
+        with open("data/users.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            for user, pwd in users_list:
+                try:
+                    writer.writerow(create_user(user, pwd))
+                except (ValueError, ValidationError) as e:
+                    print(f"[!] Пропущено реєстрацію '{user}': {e}")
+    except PermissionError:
+        print("[!] Помилка: немає прав доступу для створення бази користувачів.")
+    except OSError as e:
+        print(f"[!] Помилка запису бази користувачів: {e}")
 
 
 def log_event(func):
@@ -53,10 +61,14 @@ def log_event(func):
             "kwargs": {},
         }
 
-        os.makedirs("data", exist_ok=True)
-        with open("data/log.json", "a", encoding="utf-8") as f:
-            json.dump(log_entry, f)
-            f.write("\n")
+        # Камера теж має вміти обробляти власні поломки
+        try:
+            os.makedirs("data", exist_ok=True)
+            with open("data/log.json", "a", encoding="utf-8") as f:
+                json.dump(log_entry, f)
+                f.write("\n")
+        except OSError as e:
+            print(f"[!] Увага: Не вдалося записати лог події. {e}")
 
         return result
 
@@ -65,25 +77,36 @@ def log_event(func):
 
 @log_event
 def login(username: str, password: str) -> bool:
-    if not username or not password:
-        raise ValueError("Логін або пароль порожні")
+    # Функція входу сама ловить проблеми з файлами чи валідацією
+    try:
+        if not username or not password:
+            print("[!] Логін або пароль порожні")
+            return False
 
-    users_db = []
-    with open("data/users.csv", "r", encoding="utf-8") as f:
-        for row in csv.reader(f):
-            if row:
-                users_db.append(row)
+        users_db = []
+        with open("data/users.csv", "r", encoding="utf-8") as f:
+            for row in csv.reader(f):
+                if row:
+                    users_db.append(row)
 
-    target_hash = generate_hash(password, SALT)
-    for u, h in users_db:
-        if u == username and h == target_hash:
-            return True
+        target_hash = generate_hash(password, SALT)
+        for u, h in users_db:
+            if u == username and h == target_hash:
+                return True
+        return False
 
-    return False
+    except FileNotFoundError:
+        print("[!] Помилка: файл бази даних users.csv не знайдено.")
+        return False
+    except (ValueError, ValidationError) as e:
+        print(f"[!] Помилка даних при спробі входу: {e}")
+        return False
+    except OSError as e:
+        print(f"[!] Системна помилка при читанні бази: {e}")
+        return False
 
 
 def main():
-    # 10 користувачів з паролями >= 13 символів
     users_to_register = (
         ("admin", "SuperSecretPass123"),
         ("makar", "MyCyberSecPass2026"),
@@ -97,12 +120,11 @@ def main():
         ("student", "PolytechnicStudent"),
     )
 
-    try:
-        print("Створення бази користувачів...")
-        create_users(users_to_register)
+    print("Створення бази користувачів...")
+    create_users(users_to_register)
 
-        # ДОДАНО: Виводимо базу один раз для ознайомлення
-        print("\n--- Вміст бази даних users.csv ---")
+    print("\n--- Вміст бази даних users.csv ---")
+    try:
         print(f"{'Username':<15} | {'Hash'}")
         print("-" * 80)
         with open("data/users.csv", "r", encoding="utf-8") as f:
@@ -110,26 +132,16 @@ def main():
                 if row:
                     print(f"{row[0]:<15} | {row[1]}")
         print("-" * 80)
-
-        # тестуємо вхід (він виведе лише успіх/відмову)
-        print("\nСпроба входу (правильні дані):")
-        if login("makar", "MyCyberSecPass2026"):
-            print("-> Вхід успішний!")
-
-        print("\nСпроба входу (неправильний пароль):")
-        if not login("admin", "WrongPass123456"):
-            print("-> Вхід заборонено!")
-
     except FileNotFoundError:
-        print("Помилка: файл бази даних не знайдено.")
-    except PermissionError:
-        print("Помилка: немає прав доступу до файлу.")
-    except OSError as e:
-        print(f"Помилка вводу/виводу: {e}")
-    except ValidationError as e:
-        print(f"Помилка валідації: {e}")
-    except ValueError as e:
-        print(f"Некоректні дані: {e}")
+        print("[!] Неможливо вивести базу: файл відсутній.")
+
+    print("\nСпроба входу (правильні дані):")
+    if login("makar", "MyCyberSecPass2026"):
+        print("-> Вхід успішний!")
+
+    print("\nСпроба входу (неправильний пароль):")
+    if not login("admin", "WrongPass123456"):
+        print("-> Вхід заборонено!")
 
 
 if __name__ == "__main__":
