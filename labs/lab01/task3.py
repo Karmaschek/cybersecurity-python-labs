@@ -31,7 +31,6 @@ def create_user(username, password):
 
 
 def create_users(users_list):
-    # Ця функція працює з файлами і записом, тому ловимо помилки тут
     try:
         os.makedirs("data", exist_ok=True)
         with open("data/users.csv", "w", newline="", encoding="utf-8") as f:
@@ -41,10 +40,45 @@ def create_users(users_list):
                     writer.writerow(create_user(user, pwd))
                 except (ValueError, ValidationError) as e:
                     print(f"[!] Пропущено реєстрацію '{user}': {e}")
+    except FileNotFoundError:
+        print("[!] Помилка: шлях до папки data не знайдено або він недоступний.")
     except PermissionError:
         print("[!] Помилка: немає прав доступу для створення бази користувачів.")
     except OSError as e:
-        print(f"[!] Помилка запису бази користувачів: {e}")
+        print(f"[!] Системна помилка запису бази користувачів: {e}")
+
+
+def read_users_db(filepath: str = "data/users.csv") -> list:
+    users_db = []
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            for row in csv.reader(f):
+                if row:
+                    users_db.append(row)
+    except FileNotFoundError:
+        print(f"[!] Помилка: файл бази даних {filepath} не знайдено.")
+    except PermissionError:
+        print(f"[!] Помилка: немає прав доступу до файлу {filepath}.")
+    except csv.Error as e:
+        print(f"[!] Помилка формату CSV у файлі {filepath}: {e}")
+    except OSError as e:
+        print(f"[!] Системна помилка читання файлу {filepath}: {e}")
+
+    return users_db
+
+
+def print_users_table(users_data: list):
+    """ОКРЕМА ФУНКЦІЯ 2: Тільки малює таблицю на екрані."""
+    if not users_data:
+        print("[!] База даних порожня або недоступна для виводу.")
+        return
+
+    print("\n--- Вміст бази даних users.csv ---")
+    print(f"{'Username':<15} | {'Hash'}")
+    print("-" * 80)
+    for row in users_data:
+        print(f"{row[0]:<15} | {row[1]}")
+    print("-" * 80)
 
 
 def log_event(func):
@@ -61,7 +95,6 @@ def log_event(func):
             "kwargs": {},
         }
 
-        # Камера теж має вміти обробляти власні поломки
         try:
             os.makedirs("data", exist_ok=True)
             with open("data/log.json", "a", encoding="utf-8") as f:
@@ -77,17 +110,14 @@ def log_event(func):
 
 @log_event
 def login(username: str, password: str) -> bool:
-    # Функція входу сама ловить проблеми з файлами чи валідацією
     try:
         if not username or not password:
             print("[!] Логін або пароль порожні")
             return False
 
-        users_db = []
-        with open("data/users.csv", "r", encoding="utf-8") as f:
-            for row in csv.reader(f):
-                if row:
-                    users_db.append(row)
+        users_db = read_users_db()
+        if not users_db:
+            return False
 
         target_hash = generate_hash(password, SALT)
         for u, h in users_db:
@@ -95,14 +125,8 @@ def login(username: str, password: str) -> bool:
                 return True
         return False
 
-    except FileNotFoundError:
-        print("[!] Помилка: файл бази даних users.csv не знайдено.")
-        return False
     except (ValueError, ValidationError) as e:
         print(f"[!] Помилка даних при спробі входу: {e}")
-        return False
-    except OSError as e:
-        print(f"[!] Системна помилка при читанні бази: {e}")
         return False
 
 
@@ -123,17 +147,9 @@ def main():
     print("Створення бази користувачів...")
     create_users(users_to_register)
 
-    print("\n--- Вміст бази даних users.csv ---")
-    try:
-        print(f"{'Username':<15} | {'Hash'}")
-        print("-" * 80)
-        with open("data/users.csv", "r", encoding="utf-8") as f:
-            for row in csv.reader(f):
-                if row:
-                    print(f"{row[0]:<15} | {row[1]}")
-        print("-" * 80)
-    except FileNotFoundError:
-        print("[!] Неможливо вивести базу: файл відсутній.")
+    # дві нові функції
+    db_data = read_users_db()
+    print_users_table(db_data)
 
     print("\nСпроба входу (правильні дані):")
     if login("makar", "MyCyberSecPass2026"):
