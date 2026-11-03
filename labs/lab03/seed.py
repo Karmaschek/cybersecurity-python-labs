@@ -56,28 +56,22 @@ def seed_database() -> bool:
     """
     data = load_seed()
     initialize_database()
-    with closing(get_connection()) as connection:
-        with connection:
-            categories_count = connection.execute(
-                "SELECT COUNT(*) FROM categories"
-            ).fetchone()[0]
-            records_count = connection.execute(
-                "SELECT COUNT(*) FROM records"
-            ).fetchone()[0]
-            if categories_count or records_count:
-                return False
-            connection.executemany(
-                "INSERT INTO categories (id, name) VALUES (?, ?)",
-                [(category.id, category.name) for category in data.categories],
-            )
-            connection.executemany(
-                "INSERT INTO records (code, title, category_id, value, status) "
-                "VALUES (?, ?, ?, ?, ?)",
-                [
-                    (r.code, r.title, r.category_id, r.value, r.status)
-                    for r in data.records
-                ],
-            )
+    with closing(get_connection()) as connection, connection:
+        categories_count = connection.execute(
+            "SELECT COUNT(*) FROM categories"
+        ).fetchone()[0]
+        records_count = connection.execute("SELECT COUNT(*) FROM records").fetchone()[0]
+        if categories_count or records_count:
+            return False
+        connection.executemany(
+            "INSERT INTO categories (id, name) VALUES (?, ?)",
+            [(category.id, category.name) for category in data.categories],
+        )
+        connection.executemany(
+            "INSERT INTO records (code, title, category_id, value, status) "
+            "VALUES (?, ?, ?, ?, ?)",
+            [(r.code, r.title, r.category_id, r.value, r.status) for r in data.records],
+        )
     return True
 
 

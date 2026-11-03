@@ -219,3 +219,8 @@ __marimo__/
 
 .idea/
 labs/lab01/data/
+
+Add-Content .gitignore "labs/lab03/data/*.sqlite3"
+Add-Content .gitignore "labs/lab03/data/*.sqlite3-*"
+Add-Content .gitignore "labs/lab03/data/*.db"
+Add-Content .gitignore "labs/lab03/data/*.db-*"

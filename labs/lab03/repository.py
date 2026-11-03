@@ -219,11 +219,10 @@ def replace_record(record_id: int, data: dict[str, Any]) -> dict[str, Any]:
 
 def delete_record(record_id: int) -> None:
     """Видалити запис за id."""
-    with closing(_connect()) as connection:
-        with connection:
-            if _fetch_record(connection, record_id) is None:
-                raise RecordNotFoundError(record_id)
-            connection.execute("DELETE FROM records WHERE id = ?", (record_id,))
+    with closing(_connect()) as connection, connection:
+        if _fetch_record(connection, record_id) is None:
+            raise RecordNotFoundError(record_id)
+        connection.execute("DELETE FROM records WHERE id = ?", (record_id,))
 
 
 def create_records_bulk(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
