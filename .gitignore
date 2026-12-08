@@ -224,3 +224,6 @@ Add-Content .gitignore "labs/lab03/data/*.sqlite3"
 Add-Content .gitignore "labs/lab03/data/*.sqlite3-*"
 Add-Content .gitignore "labs/lab03/data/*.db"
 Add-Content .gitignore "labs/lab03/data/*.db-*"
+.pytest_cache/
+__pycache__/
+.venv/

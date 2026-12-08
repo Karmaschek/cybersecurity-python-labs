@@ -19,9 +19,10 @@ labs/lab02/
 
 ## Запуск
 ```bash
+.\.venv\Scripts\Activate.ps1
 python -m labs.lab02.main demo
-python -m labs.lab02.main analyze --headers-file labs/lab02/data/data_v09/http_headers.json --output-csv labs/lab02/data/headers_audit.csv
-python -m labs.lab02.main analyze --headers-file labs/lab02/data/data_v09/http_headers.json --strict --log-level DEBUG
+python -m labs.lab02.main analyze --headers-file labs/lab02/data/data_v09/headers.json --output-csv labs/lab02/data/headers_audit.csv
+python -m labs.lab02.main analyze --headers-file labs/lab02/data/data_v09/headers.json --strict --log-level DEBUG
 ```
 
 ## Параметри `analyze`
